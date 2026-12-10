@@ -1,20 +1,24 @@
 # TV-Hub
 
-Browser-based Android TV and Google TV controller over Wi-Fi ADB, styled like a classic beveled desktop window manager. Built with Node.js, Express, WebSockets (`ws`), and jMuxer.
+Browser-based Android TV and Google TV control center over Wi-Fi ADB, built with Node.js, Express, WebSockets (`ws`), and jMuxer inside a classic beveled desktop window manager.
 
 Live UI preview: https://tv-hub-beta.vercel.app
 
-> Note: The Vercel URL previews the desktop interface, but live ADB control, screen mirroring, and APK commands require running `server.js` locally on the same network as your TV with `adb` installed.
+> Note: The Vercel deployment previews the desktop UI. Live ADB device control, screen mirroring, and APK commands require running `server.js` locally on the same Wi-Fi network as your TV with `adb` installed.
 
-## Features
+## Strengths & Core Capabilities
 
-- **Overview & Hardware Diagnostics**: Displays target TV IP/port, model, Android SDK version, display resolution, CPU ABI, and quick shortcuts (YouTube, Clipboard sync, TV Bro, File push).
-- **Remote Control & Keyboard Forwarding**: D-pad navigation, Back, Home, Menu, Play/Pause, Volume, Mute, Power, plus desktop keyboard shortcuts (Arrow keys, Enter, Esc/Backspace, Space, `+/-`, `M`).
-- **Live Screen Mirror & Touchpad (`/ws/cast`)**: Streams `adb exec-out screenrecord` H.264 frames over WebSockets to jMuxer in the browser and maps mouse clicks/drags to `adb shell input tap` and `swipe`.
-- **Text & Clipboard Transfer**: Sends text directly to the active TV input field via `POST /api/remote/text`.
-- **File Transfer & App Manager**: Uploads files to `/sdcard/Download/`, lists installed packages, installs/sideloads APKs, disables/uninstalls bloatware packages, and includes a one-click TV Bro installer.
-- **Subnet Discovery**: Scans the local `/24` subnet on port `5555` (`GET /api/discover`) to find ADB-enabled TVs on your Wi-Fi network.
-- **Command Palette (`Cmd+K`)**: Quick modal to jump between windows or trigger actions.
+- **Retro Desktop Window Workspace**: Multi-window beveled interface (`public/index.html`, `public/css/style.css`) with an Overview dashboard, CRT hardware diagnostics readout, command activity log, and a `Cmd+K` quick command palette.
+- **Full Remote Control & Keyboard Forwarding (`public/js/remote.js`)**:
+  - D-pad navigation, Select, Back, Home, Menu, Play/Pause, Volume, Mute, and Power controls.
+  - Maps desktop keyboard keys (Arrow keys, Enter, Esc/Backspace, Space, `+/-`, `M`) directly to ADB keyevents while automatically pausing when typing inside input fields.
+- **Live Screen Mirror & Interactive Touchpad (`public/js/cast.js`, `/ws/cast`)**:
+  - Streams `adb exec-out screenrecord` H.264 video frames over WebSocket to `jMuxer` in the browser, plus instant ADB screenshot capture (`GET /api/screen/shot`).
+  - Maps normalized mouse clicks and drags on the mirror canvas to `adb shell input tap` and `swipe` at the TV's native resolution.
+- **Text & Clipboard Sync**: Pushes text directly into active TV search/login fields (`POST /api/remote/text`), avoiding slow on-screen remote typing.
+- **App Manager, Bloatware Disabler & File Push (`server.js`)**:
+  - Lists installed packages, sideloads APKs via Multer upload, uninstalls or disables unwanted packages (`POST /api/apps/disable`), includes a one-click **TV Bro** adblock browser installer, and pushes files to `/sdcard/Download/`.
+- **Fast Subnet Discovery (`GET /api/discover`)**: Scans the local `/24` subnet on port `5555` to locate ADB-enabled TVs on your LAN.
 
 ## Structure
 
@@ -43,7 +47,7 @@ npm install
 TV_IP=192.168.0.108:5555 node server.js
 ```
 
-Or use `./start.sh`, then open `http://localhost:3000`.
+Or run `./start.sh`, then open `http://localhost:3000`.
 
 ## License
 
